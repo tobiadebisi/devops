@@ -1,0 +1,17 @@
+---
+# Restart RabbitMQ only when an installation or configuration
+# task notifies this handler.
+#
+# Handlers execute once at the end of the play, even if
+# multiple tasks notify the same handler.
+
+- name: Restart RabbitMQ
+  ansible.builtin.service:
+    name: "{{ rabbitmq_service_name }}"
+    state: restarted
+
+# Ensure RabbitMQ remains enabled after a system reboot.
+- name: Enable RabbitMQ service
+  ansible.builtin.service:
+    name: "{{ rabbitmq_service_name }}"
+    enabled: true

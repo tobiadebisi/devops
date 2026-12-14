@@ -1,0 +1,62 @@
+---
+# RabbitMQ package configuration.
+rabbitmq_package_name: rabbitmq-server
+
+# RabbitMQ service configuration.
+rabbitmq_service_name: rabbitmq-server
+rabbitmq_service_enabled: true
+
+# Enable or disable automatic firewall configuration.
+rabbitmq_manage_firewall: false
+
+# AMQP port used by RabbitMQ clients.
+rabbitmq_amqp_port: 5672
+
+# AMQPS port (only needed when TLS is configured).
+rabbitmq_amqps_port: 5671
+
+# Enable the management plugin if required.
+rabbitmq_enable_management: false
+
+# RabbitMQ users.
+# Passwords should be stored in Ansible Vault.
+rabbitmq_users:
+  - user: serverworld
+    password: ""
+    tags:
+      - administrator
+    update_password: always
+
+    # Permissions assigned to this user.
+    permissions:
+      - vhost: /my_vhost
+        configure_priv: ".*"
+        write_priv: ".*"
+        read_priv: ".*"
+
+# RabbitMQ virtual hosts.
+rabbitmq_vhosts:
+  - name: /my_vhost
+    state: present
+
+# Remove the default guest account.
+# Recommended for remotely accessible production installations.
+rabbitmq_remove_guest_user: true
+
+# Python package needed by RabbitMQ management modules.
+rabbitmq_python_packages:
+  Debian:
+    - python3-requests
+  RedHat:
+    - python3-requests
+
+# Firewall configuration.
+rabbitmq_ufw_enabled: false
+rabbitmq_firewalld_enabled: false
+
+# Ports to allow through the firewall.
+rabbitmq_firewall_ports:
+  - "{{ rabbitmq_amqp_port }}/tcp"
+
+# Management plugin port, when enabled.
+rabbitmq_management_port: 15672

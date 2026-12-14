@@ -1,0 +1,67 @@
+---
+# ============================================================
+# UBUNTU / DEBIAN UFW CONFIGURATION
+# ============================================================
+
+# Add firewall rules for RabbitMQ AMQP traffic.
+# UFW must already be installed and enabled if this
+# option is selected.
+
+- name: Allow RabbitMQ AMQP traffic through UFW
+  community.general.ufw:
+    rule: allow
+    port: "{{ item.split('/')[0] }}"
+    proto: "{{ item.split('/')[1] }}"
+    state: enabled
+  loop: "{{ rabbitmq_firewall_ports }}"
+  when:
+    - ansible_os_family == 'Debian'
+    - rabbitmq_ufw_enabled | bool
+
+
+# Allow management access only when the management
+# plugin is enabled.
+
+- name: Allow RabbitMQ management traffic through UFW
+  community.general.ufw:
+    rule: allow
+    port: "{{ rabbitmq_management_port }}"
+    proto: tcp
+  when:
+    - ansible_os_family == 'Debian'
+    - rabbitmq_ufw_enabled | bool
+    - rabbitmq_enable_management | bool
+
+
+# ============================================================
+# CENTOS / RHEL FIREWALLD CONFIGURATION
+# ============================================================
+
+# Permit RabbitMQ AMQP traffic through firewalld.
+# The permanent option ensures the firewall configuration
+# survives a reboot.
+
+- name: Allow RabbitMQ AMQP traffic through firewalld
+  ansible.posix.firewalld:
+    port: "{{ item }}"
+    permanent: true
+    immediate: true
+    state: enabled
+  loop: "{{ rabbitmq_firewall_ports }}"
+  when:
+    - ansible_os_family == 'RedHat'
+    - rabbitmq_firewalld_enabled | bool
+
+
+# Permit access to the management interface when enabled.
+
+- name: Allow RabbitMQ management traffic through firewalld
+  ansible.posix.firewalld:
+    port: "{{ rabbitmq_management_port }}/tcp"
+    permanent: true
+    immediate: true
+    state: enabled
+  when:
+    - ansible_os_family == 'RedHat'
+    - rabbitmq_firewalld_enabled | bool
+    - rabbitmq_enable_management | bool

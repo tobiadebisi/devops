@@ -1,0 +1,106 @@
+---
+# ============================================================
+# VIRTUAL HOST CONFIGURATION
+# ============================================================
+
+# Create the configured RabbitMQ virtual hosts.
+#
+# A virtual host provides logical separation between
+# applications, queues, exchanges, and permissions.
+#
+# Each virtual host is managed independently.
+# Running this task repeatedly will not create duplicates.
+
+- name: Create RabbitMQ virtual hosts
+  community.rabbitmq.rabbitmq_vhost:
+    name: "{{ item.name }}"
+    state: "{{ item.state | default('present') }}"
+  loop: "{{ rabbitmq_vhosts }}"
+  loop_control:
+    label: "{{ item.name }}"
+
+
+# ============================================================
+# USER CONFIGURATION
+# ============================================================
+
+# Validate that each user has a password before attempting
+# to create the RabbitMQ account.
+#
+# This prevents deployment with an empty or missing password.
+
+- name: Validate RabbitMQ user passwords
+  ansible.builtin.assert:
+    that:
+      - item.password is defined
+      - item.password | length >= 16
+    fail_msg: >-
+      RabbitMQ user {{ item.user }} must have a password
+      containing at least 16 characters.
+  loop: "{{ rabbitmq_users }}"
+  loop_control:
+    label: "{{ item.user }}"
+
+
+# Create RabbitMQ users and assign their permissions.
+#
+# The permissions property supports multiple virtual hosts
+# for a single RabbitMQ user.
+#
+# configure_priv: permission to declare/delete exchanges,
+# queues, and other resources.
+#
+# write_priv: permission to publish messages.
+#
+# read_priv: permission to consume messages.
+#
+# update_password: always ensures that the configured
+# password is synchronized with the RabbitMQ account.
+
+- name: Create RabbitMQ users and configure permissions
+  community.rabbitmq.rabbitmq_user:
+    user: "{{ item.user }}"
+    password: "{{ item.password }}"
+    tags: "{{ item.tags | default([]) | join(',') }}"
+    permissions: "{{ item.permissions | default([]) }}"
+    update_password: "{{ item.update_password | default('on_create') }}"
+    state: present
+  loop: "{{ rabbitmq_users }}"
+  loop_control:
+    label: "{{ item.user }}"
+  no_log: true
+
+
+# ============================================================
+# DEFAULT GUEST USER CONFIGURATION
+# ============================================================
+
+# RabbitMQ creates a default guest account.
+# By default, this account is restricted to localhost.
+#
+# Removing it is recommended for production deployments
+# when it is not required.
+
+- name: Remove default RabbitMQ guest account
+  community.rabbitmq.rabbitmq_user:
+    user: guest
+    state: absent
+  when: rabbitmq_remove_guest_user | bool
+
+
+# ============================================================
+# MANAGEMENT PLUGIN CONFIGURATION
+# ============================================================
+
+# Enable the RabbitMQ management plugin when requested.
+#
+# This provides the RabbitMQ web management interface
+# and HTTP API, normally available on TCP port 15672.
+
+- name: Enable RabbitMQ management plugin
+  community.rabbitmq.rabbitmq_plugin:
+    names:
+      - rabbitmq_management
+    state: enabled
+  when: rabbitmq_enable_management | bool
+  notify: Restart RabbitMQ

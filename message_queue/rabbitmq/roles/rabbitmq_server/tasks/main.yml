@@ -1,0 +1,35 @@
+---
+# Determine the operating system family.
+# This allows us to select the appropriate installation
+# and firewall tasks for Debian-based and RedHat-based systems.
+
+- name: Validate supported operating system
+  ansible.builtin.assert:
+    that:
+      - ansible_os_family in ['Debian', 'RedHat']
+    fail_msg: >-
+      This role supports Debian/Ubuntu and
+      CentOS/RHEL-based operating systems only.
+    success_msg: "Operating system is supported."
+
+# Install RabbitMQ and its required dependencies.
+- name: Install RabbitMQ packages
+  ansible.builtin.import_tasks: install.yml
+
+# Ensure RabbitMQ is running before attempting
+# to configure users and virtual hosts.
+- name: Configure RabbitMQ service
+  ansible.builtin.service:
+    name: "{{ rabbitmq_service_name }}"
+    state: started
+    enabled: "{{ rabbitmq_service_enabled }}"
+
+# Configure RabbitMQ users, virtual hosts,
+# permissions, and optional management plugin.
+- name: Configure RabbitMQ resources
+  ansible.builtin.import_tasks: configure.yml
+
+# Configure firewall rules only when explicitly enabled.
+- name: Configure RabbitMQ firewall
+  ansible.builtin.import_tasks: firewall.yml
+  when: rabbitmq_manage_firewall | bool

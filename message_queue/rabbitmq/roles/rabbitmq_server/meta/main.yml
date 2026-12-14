@@ -1,0 +1,25 @@
+---
+galaxy_info:
+  author: Infrastructure Engineering Team
+  description: Install and configure RabbitMQ on Debian, Ubuntu and CentOS.
+  license: MIT
+  min_ansible_version: "2.16"
+
+  platforms:
+    - name: Debian
+      versions:
+        - bookworm
+        - trixie
+
+    - name: Ubuntu
+      versions:
+        - jammy
+        - noble
+
+    - name: EL
+      versions:
+        - "8"
+        - "9"
+        - "10"
+
+dependencies: []

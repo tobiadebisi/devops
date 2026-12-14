@@ -1,0 +1,30 @@
+namespace: infrastructure
+name: rabbitmq
+version: 1.0.0
+
+readme: README.md
+
+authors:
+  - Infrastructure Engineering Team
+
+description: >-
+  An Ansible Galaxy collection for installing and
+  configuring RabbitMQ on Debian, Ubuntu, CentOS,
+  and compatible RHEL distributions.
+
+license:
+  - MIT
+
+tags:
+  - rabbitmq
+  - messaging
+  - amqp
+  - infrastructure
+  - automation
+
+dependencies:
+  community.rabbitmq: ">=1.7.0"
+  ansible.posix: ">=2.0.0"
+  community.general: ">=10.0.0"
+
+repository: https://github.com/your-org/ansible-collections

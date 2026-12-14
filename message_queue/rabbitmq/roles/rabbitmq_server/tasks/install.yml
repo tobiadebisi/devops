@@ -1,0 +1,57 @@
+---
+# ============================================================
+# DEBIAN / UBUNTU INSTALLATION
+# ============================================================
+
+# Refresh the APT package index before installing RabbitMQ.
+# This ensures the package manager has current repository
+# metadata available.
+
+- name: Update APT package cache
+  ansible.builtin.apt:
+    update_cache: true
+    cache_valid_time: 3600
+  when: ansible_os_family == 'Debian'
+
+# Install RabbitMQ and the Python requests dependency.
+# Erlang is installed as a RabbitMQ package dependency.
+# The requests library supports RabbitMQ API-based operations.
+
+- name: Install RabbitMQ on Debian and Ubuntu
+  ansible.builtin.apt:
+    name: >-
+      {{
+        [rabbitmq_package_name] +
+        rabbitmq_python_packages['Debian']
+      }}
+    state: present
+  when: ansible_os_family == 'Debian'
+  notify: Restart RabbitMQ
+
+
+# ============================================================
+# CENTOS / RHEL INSTALLATION
+# ============================================================
+
+# Refresh DNF metadata before package installation.
+# This task applies to CentOS Stream and modern RHEL systems.
+
+- name: Update DNF package metadata
+  ansible.builtin.dnf:
+    update_cache: true
+  when: ansible_os_family == 'RedHat'
+
+# Install RabbitMQ and Python requests on CentOS/RHEL.
+# The configured package repositories must provide a
+# RabbitMQ version compatible with the available Erlang version.
+
+- name: Install RabbitMQ on CentOS and RHEL
+  ansible.builtin.dnf:
+    name: >-
+      {{
+        [rabbitmq_package_name] +
+        rabbitmq_python_packages['RedHat']
+      }}
+    state: present
+  when: ansible_os_family == 'RedHat'
+  notify: Restart RabbitMQ
